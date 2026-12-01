@@ -1,0 +1,5 @@
+# Единые окончания строк нужны для сверки контрольных сумм входов на Windows и Linux.
+* text=auto
+*.csv text eol=lf
+*.json text eol=lf
+prompts/*.txt text eol=lf

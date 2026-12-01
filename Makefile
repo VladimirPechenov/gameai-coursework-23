@@ -1,38 +1,30 @@
-# Единая точка входа в проект. Список целей: make help
-# Windows: установите make (choco install make) или выполняйте команды из целей вручную.
+# Ручные команды для Windows приведены в README.
 .DEFAULT_GOAL := help
 PYTHON ?= python
 
-.PHONY: help install precommit run lint format test check clean
+.PHONY: help install precommit run lint format test check
 
-# ---------- Установка ----------
-install: ## Установить зависимости (pip install -r requirements.txt)
+install:
 	$(PYTHON) -m pip install -r requirements.txt
 
-precommit: ## Установить git-хуки pre-commit
+precommit:
 	pre-commit install
 
-# ---------- Запуск ----------
-run: ## Запустить пример эксперимента (метрики → results/)
+run:
 	$(PYTHON) experiments/run_baseline.py
 
-# ---------- Проверка ----------
-lint: ## Проверить код линтером ruff
+lint:
 	ruff check .
+	ruff format --check .
 
-format: ## Отформатировать код и применить автоисправления ruff
-	ruff format . && ruff check --fix .
+format:
+	ruff check --fix .
+	ruff format .
 
-test: ## Запустить тесты pytest
-	pytest
+test:
+	$(PYTHON) -m pytest
 
-check: lint test ## Линтер + тесты (то же, что CI)
+check: lint test
 
-# ---------- Обслуживание ----------
-clean: ## Удалить кеши Python, pytest, ruff и egg-info
-	find . -type d \( -name __pycache__ -o -name .pytest_cache -o -name .ruff_cache -o -name '*.egg-info' \) -prune -exec rm -rf {} +
-
-help: ## Показать список целей
-	@grep -hE '^[a-zA-Z0-9_-]+:.*## ' $(MAKEFILE_LIST) \
-	  | awk 'BEGIN {FS = ":.*## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
-
+help:
+	@echo "make install | run | check | format | precommit"

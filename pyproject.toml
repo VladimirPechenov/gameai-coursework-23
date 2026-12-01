@@ -1,16 +1,12 @@
 [project]
-name = "gameai-coursework"
-version = "0.1.0"
-description = "Учебный проект по дисциплине «Игровой ИИ»"
+name = "gameai-coursework-23"
+version = "1.0.0"
+description = "Генерация предметов для игры «Дозор Соляной гавани»"
 requires-python = ">=3.10"
-dependencies = [
-    "numpy>=1.26",
-    "pandas>=2.1",
-    "matplotlib>=3.8"
-]
+dependencies = ["jsonschema>=4.26,<5", "matplotlib>=3.9,<4"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.5", "pre-commit>=3"]
+dev = ["pytest>=8,<10", "ruff>=0.11,<1", "pre-commit>=3,<5"]
 
 [tool.ruff]
 line-length = 120

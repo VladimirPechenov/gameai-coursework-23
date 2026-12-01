@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Предмет Соляной гавани",
+  "description": "Один игровой предмет. Категорию задаёт бриф, название и описания создаёт модель.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "category", "description", "effect"],
+  "properties": {
+    "name": {"type": "string", "minLength": 3, "maxLength": 48, "pattern": "\\S"},
+    "category": {"enum": ["tool", "consumable", "relic", "material", "trinket"]},
+    "description": {"type": "string", "minLength": 45, "maxLength": 240, "pattern": "\\S"},
+    "effect": {"type": "string", "minLength": 15, "maxLength": 140, "pattern": "\\S"}
+  }
+}
