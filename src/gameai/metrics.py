@@ -53,6 +53,29 @@ def summarize(samples):
     return summary, catalog
 
 
+def repair_targets(samples, catalog):
+    """Выбрать брифы без карточки после проверки формата или удаления дубля."""
+    existing_ids = {entry["id"] for entry in catalog}
+    return [sample for sample in samples if sample["id"] not in existing_ids]
+
+
+def merge_repairs(samples, catalog, repairs):
+    """Зачесть по одной фактической попытке для каждого отсутствующего брифа."""
+    targets = repair_targets(samples, catalog)
+    if [row["id"] for row in repairs] != [sample["id"] for sample in targets]:
+        raise ValueError("Повторные попытки должны соответствовать отсутствующим карточкам по порядку.")
+    combined = list(catalog)
+    names = {name_key(entry["item"]["name"]) for entry in catalog}
+    for sample, repair in zip(targets, repairs, strict=True):
+        status, _, item = validate_answer(repair["raw"], sample["category"])
+        if status != repair["status"]:
+            raise ValueError(f"{sample['id']}: статус повтора в журнале расходится с проверкой.")
+        if item is not None and name_key(item["name"]) not in names:
+            names.add(name_key(item["name"]))
+            combined.append({"id": sample["id"], "item": item})
+    return sorted(combined, key=lambda entry: entry["id"])
+
+
 def apply_review(catalog, review, total):
     """Убедиться, что для каждой карточки есть ровно одна оценка, и применить три критерия."""
     rows = {row["id"]: row for row in review}

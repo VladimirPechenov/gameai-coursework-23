@@ -3,3 +3,4 @@
 *.csv text eol=lf
 *.json text eol=lf
 prompts/*.txt text eol=lf
+results/pilot/item.txt text eol=lf

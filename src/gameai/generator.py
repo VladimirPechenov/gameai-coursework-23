@@ -21,9 +21,11 @@ def request_json(endpoint, path, body=None):
         return json.load(response)
 
 
-def generate(endpoint, model, brief, seed, constrained):
-    """Получить один ответ модели на бриф с заданным seed."""
+def generate(endpoint, model, brief, seed, constrained, feedback=None):
+    """Получить ответ по брифу, при повторе передать причину отклонения."""
     user_text = f"Категория: {brief['category']}\nЗадание: {brief['brief']}\nСхема:\n{SCHEMA_TEXT}"
+    if feedback:
+        user_text += f"\nПовторная попытка. Причина отклонения: {feedback}\nИсправь причину, сохрани назначение."
     payload = {
         "model": model,
         "messages": [{"role": "system", "content": PROMPT}, {"role": "user", "content": user_text}],

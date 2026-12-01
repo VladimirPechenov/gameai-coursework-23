@@ -5,7 +5,7 @@ import json
 import pytest
 
 from gameai import generator
-from gameai.metrics import apply_review, summarize
+from gameai.metrics import apply_review, merge_repairs, summarize
 
 ITEM = {
     "name": "Камышовый маячок",
@@ -90,3 +90,17 @@ def test_review_decline_keeps_source_card():
     assert not accepted
     assert stats["failed_criteria"] == {"style": 1, "fit": 0, "language": 0}
     assert catalog[0]["item"] == ITEM
+
+
+def test_merge_repairs_checks_status_and_unique_name():
+    """В каталог попадает только новый валидный ответ на отсутствующий бриф."""
+    samples = [{"id": "01", "category": "tool"}, {"id": "02", "category": "tool"}]
+    catalog = [{"id": "01", "item": ITEM}]
+    duplicate = {"id": "02", "raw": RAW, "status": "valid"}
+    assert merge_repairs(samples, catalog, [duplicate]) == catalog
+
+    replacement = {**ITEM, "name": "Штормовой фонарь"}
+    repaired = {**duplicate, "raw": json.dumps(replacement)}
+    assert merge_repairs(samples, catalog, [repaired])[-1] == {"id": "02", "item": replacement}
+    with pytest.raises(ValueError, match="статус повтора"):
+        merge_repairs(samples, catalog, [{**repaired, "status": "invalid_json"}])

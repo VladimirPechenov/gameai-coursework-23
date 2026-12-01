@@ -9,7 +9,7 @@ from pathlib import Path
 import matplotlib
 
 from gameai.config import BRIEFS_PATH, PROMPT_PATH, ROOT, SCHEMA_PATH
-from gameai.metrics import apply_review, summarize
+from gameai.metrics import apply_review, merge_repairs, summarize
 
 # График строится в CI на машине без рабочего стола.
 matplotlib.use("Agg")
@@ -48,6 +48,7 @@ def main():
     """Выгрузить метрики, каталог и график в новый каталог без запросов к модели."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("journal", type=Path, help="Сохранённый журнал модели")
+    parser.add_argument("--repair", type=Path, help="Журнал повторных запросов")
     parser.add_argument("--review", type=Path, help="CSV с оценкой карточек")
     parser.add_argument("--out", type=Path, required=True, help="Новый каталог для результатов")
     args = parser.parse_args()
@@ -58,6 +59,17 @@ def main():
         parser.error("Входные файлы изменены. Для пересчёта требуется версия из прогона.")
 
     metrics, catalog = summarize(journal["samples"])
+    if args.repair:
+        repair = json.loads(args.repair.read_text(encoding="utf-8"))
+        if repair["source_sha256"] != hashlib.sha256(args.journal.read_bytes()).hexdigest():
+            parser.error("Повторы относятся к другому журналу.")
+        initial = len(catalog)
+        catalog = merge_repairs(journal["samples"], catalog, repair["attempts"])
+        metrics["after_repair"] = {
+            "attempts": len(repair["attempts"]),
+            "recovered": len(catalog) - initial,
+            "catalog_size": len(catalog),
+        }
     accepted = None
     if args.review:
         with args.review.open(encoding="utf-8-sig", newline="") as stream:

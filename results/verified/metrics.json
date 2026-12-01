@@ -1,0 +1,36 @@
+{
+  "prompt": {
+    "total": 50,
+    "parsed_json": 50,
+    "schema_valid": 50,
+    "valid": 50,
+    "valid_pct": 100.0,
+    "wrong_category": 0,
+    "unique_names": 50
+  },
+  "schema": {
+    "total": 50,
+    "parsed_json": 50,
+    "schema_valid": 49,
+    "valid": 49,
+    "valid_pct": 98.0,
+    "wrong_category": 0,
+    "unique_names": 49
+  },
+  "after_repair": {
+    "attempts": 1,
+    "recovered": 1,
+    "catalog_size": 50
+  },
+  "editorial": {
+    "total": 50,
+    "reviewed": 50,
+    "accepted": 29,
+    "accepted_pct": 58.0,
+    "failed_criteria": {
+      "style": 1,
+      "fit": 13,
+      "language": 12
+    }
+  }
+}

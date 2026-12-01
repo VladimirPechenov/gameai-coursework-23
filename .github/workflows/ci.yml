@@ -25,7 +25,7 @@ jobs:
       - name: Recompute published results
         run: |
           journal=$(find results/runs -maxdepth 1 -name '*.json' -print)
-          python experiments/evaluate.py "$journal" --review results/review.csv --out /tmp/quality
+          python experiments/evaluate.py "$journal" --repair results/repair.json --review results/review.csv --out /tmp/quality
           diff results/verified/metrics.json /tmp/quality/metrics.json
           diff results/verified/catalog.json /tmp/quality/catalog.json
           diff results/verified/accepted.json /tmp/quality/accepted.json
