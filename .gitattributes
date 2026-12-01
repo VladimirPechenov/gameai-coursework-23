@@ -4,3 +4,7 @@
 *.json text eol=lf
 prompts/*.txt text eol=lf
 results/pilot/item.txt text eol=lf
+# Двоичные материалы защиты должны храниться без преобразования переводов строк.
+*.pdf binary
+*.pptx binary
+*.png binary

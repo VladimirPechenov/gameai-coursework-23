@@ -1,47 +1,72 @@
-# <Название проекта>
+# Генератор предметов «Дозор Соляной гавани»
 
-> Курсовая работа по дисциплине «Игровой искусственный интеллект» (ВолгГТУ).
-> **Тема:** …
-> **Индустриальный кейс:** …
-> **Студент:** ФИО, группа · **Руководитель:** ФИО
+Курсовая работа по дисциплине «Игровой искусственный интеллект», ВолгГТУ.
 
-**Демо-видео:** <ссылка> · **Пояснительная записка:** `docs/report/` · **Защита:** `docs/defense/`
+Вариант №23. Печенов В. В., ИВТ-465.
 
-## Что это
+[Протокол выполнения](docs/protocol/README.md) ·
+[Пояснительная записка, PDF](docs/report/coursework-23-pechenov.pdf) ·
+[Презентация, PPTX](docs/defense/coursework-23-defense.pptx) ·
+[Демо, MP4](https://github.com/VladimirPechenov/gameai-coursework-23/releases/download/v1.0/demo.mp4)
 
-2–3 предложения: какая прикладная задача решается, каким методом ИИ, какой результат.
+## Задача и результат
+
+Для вымышленного мира приморского фэнтези модель Qwen2.5 7B
+сгенерировала названия, описания и эффекты по 50 брифам. Программа обращается
+к локальному API Ollama, проверяет каждый ответ по JSON-схеме и сохраняет
+исходный текст. После одного повторного запроса каталог содержит 50 валидных
+карточек с уникальными названиями. Редакторскую рубрику прошли 29 из 50.
+
+| Показатель | Результат |
+| --- | ---: |
+| Валидные первые ответы, схема в тексте промпта | 50/50 (100%) |
+| Валидные первые ответы, схема также в API | 49/50 (98%) |
+| Карточки после повторного запроса | 50/50 (100%) |
+| Описания, принятые по редакторской рубрике | 29/50 (58%) |
+
+[Каталог](results/verified/catalog.json) · [Принятые карточки](results/verified/accepted.json) ·
+[Метрики](results/verified/metrics.json) · [Оценка по каждой карточке](results/review.csv)
 
 ## Быстрый старт
 
+Python 3.10+ и терминал в корне репозитория.
+
 ```bash
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt   # или: make install (все команды: make help)
-pre-commit install
-pytest                                   # тесты
-python experiments/run_baseline.py       # пример эксперимента → results/
+python -m venv .venv
+# Windows PowerShell
+.venv\Scripts\Activate.ps1
+# Linux / macOS
+# source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m pytest
 ```
+
+Пересчёт опубликованного эксперимента выполняется без Ollama.
+
+```bash
+python experiments/evaluate.py results/runs/20261201T113938Z.json --repair results/repair.json --review results/review.csv --out runs/reproduced
+```
+
+Для новой генерации требуется локально запущенная Ollama с моделью `qwen2.5:7b`.
+
+```bash
+ollama pull qwen2.5:7b
+python experiments/run_baseline.py --limit 3 --output runs/quick.json
+```
+
+[Полный запуск и повтор для отклонённых карточек](docs/protocol/README.md#воспроизведение)
 
 ## Структура репозитория
 
-```
-src/gameai/        исходный код (пакет)
-experiments/       скрипты экспериментов (каждый пишет метрики в results/)
-results/           метрики (json/csv) и графики — коммитятся, это доказательство
-notebooks/         черновые исследования
-tests/             pytest
-docs/report/       разделы пояснительной записки (00–05)
-docs/adr/          архитектурные решения
-docs/defense/      презентация к защите
-```
+| Путь | Назначение |
+| --- | --- |
+| [data](data/README.md) и [prompts](prompts/item.txt) | Брифы, контракт карточки и инструкция модели |
+| [src/gameai](src/gameai) | Клиент API, валидация и метрики |
+| [experiments](experiments) | Парный запуск, адресный повтор и пересчёт |
+| [results](results) | Журналы, редакторская оценка, выгрузки и график |
+| [tests](tests) | Модульные проверки без загрузки модели |
+| [docs/report](docs/report/README.md) и [docs/adr](docs/adr/0001-structured-generation.md) | Пояснительная записка и обоснование архитектурного решения |
 
-## Этапы работы
-
-Работа ведётся по 6 этапам жизненного цикла (см. Issues → Milestones, шаблоны issue):
-1. Постановка задачи (нед. 1–2) · 2. Анализ (3–4) · 3. Прототип (5–10) · 4. Интеграция и тесты (11–13) · 5. Отчёт (14–15) · 6. Защита (16–17)
-
-Создать вехи и метки автоматически: `bash scripts/setup_github.sh`
-
-## Воспроизводимость
-
-- Все эксперименты фиксируют `seed` и пишут результат в `results/<experiment>/<timestamp>.json`.
-- Датасеты не коммитятся: положите их в `data/raw/` и опишите источник в `data/README.md`.
+Этапы работы зафиксированы в [Issues](https://github.com/VladimirPechenov/gameai-coursework-23/issues)
+и [Milestones](https://github.com/VladimirPechenov/gameai-coursework-23/milestones?state=all).
+Основа репозитория — [Python-шаблон преподавателя](https://github.com/kolesnikov-vstu-gameai/gameai-template-python).
